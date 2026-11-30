@@ -49,9 +49,10 @@ calcInternalGDPPast <- function(pastData) {
   data <- switch(
     pastData,
     "WDI" = readSource("WDI", "gdp"),
-    "IMF" = readSource("IMF", "gdp"),
+    # IMF population can differ from the population past data (YEM: government-controlled areas only)
+    "IMF" = toolGDPPastFromGDPpc(readSource("IMF", "gdppc")),
     "MI" = readSource("MissingIslands", "gdp"),
-    "James" = toolGDPPastJames(),
+    "James" = toolGDPPastFromGDPpc(readSource("James", "gdppc")),
     "SSPs" = readSource("SSP", "gdp", "Historical Reference"),
     stop("Bad input for calcGDPPast. Invalid 'pastData' argument.")
   )
@@ -66,8 +67,7 @@ calcInternalGDPPast <- function(pastData) {
   )
 }
 
-toolGDPPastJames <- function() {
-  gdppc <- readSource("James", "gdppc")
+toolGDPPastFromGDPpc <- function(gdppc) {
   pop <- calcOutput("PopulationPast", aggregate = FALSE)
   years <- intersect(getYears(gdppc), getYears(pop))
   gdppc[, years, ] * pop[, years, ]

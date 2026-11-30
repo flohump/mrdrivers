@@ -66,12 +66,13 @@ convertIMF <- function(x, subtype = "all") {
   x <- toolGeneralConvert(x)
 
   if (subtype %in% c("gdppc", "gdp")) {
-    x <- GDPuc::toolConvertGDP(
-      x,
-      unit_in = "constant 2021 Int$PPP",
-      unit_out = toolGetUnitDollar(inPPP = TRUE),
-      replace_NAs = "no_conversion"
-    )
+    unitIn <- "constant 2021 Int$PPP"
+    unitOut <- toolGetUnitDollar(inPPP = TRUE)
+    converted <- GDPuc::toolConvertGDP(x, unit_in = unitIn, unit_out = unitOut, replace_NAs = NA)
+    # Countries without GDPuc conversion factors are shifted with the US deflator, as in calcGDP
+    noFactor <- is.na(converted)
+    converted[noFactor] <- x[noFactor] * GDPuc::toolConvertSingle(1, "USA", unit_in = unitIn, unit_out = unitOut)
+    x <- converted
   }
 
   x
